@@ -150,10 +150,10 @@ app.post('/varinhas', (req, res) => {
   
   console.log('Dados recebidos:', req.body);
   
-  if (!material || !nucleo) {
+  if (!material || !nucleo || !comprimento) {
       return res.status(400).json({
           success: false,
-          message: "Nome, casa, ano e estar vivo são obrigatórios para um bruxo!"
+          message: "Material, comprimento e núcleo são obrigatórios para uma varinha!"
       });
   }
 
@@ -161,7 +161,7 @@ app.post('/varinhas', (req, res) => {
       id: varinhas.length + 1,
       material: material,
       nucleo: nucleo,
-      comprimento: parseInt(comprimento)
+      comprimento: comprimento
   };
 
   varinhas.push(novaVarinha);
