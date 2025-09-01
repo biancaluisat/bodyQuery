@@ -1,7 +1,7 @@
 import express from "express";
 import dotenv from "dotenv";
 import dados from "./src/data/dados.js";
-const { bruxos, varinhas, pocoes } = dados
+const { bruxos, varinhas, pocoes, animais } = dados
 
 const app = express();
 app.use(express.json());
@@ -39,8 +39,21 @@ app.get('/bruxos', (req, res) => {
     });
 });
 
+app.get('/stats', (req, res) => {
+  const { casa } = req.query;
+  let resultado = bruxos;
+
+  if (casa) {
+    resultado = resultado.filter(b => b.casa.toLowerCase() === casa.toLowerCase());
+  }
+
+  res.status(200).json({
+    Total: `em ${casa}, há ${resultado.length} bruxos`,
+  });
+});
+
 app.get('/varinhas', (req, res) => {
-  const { material, nucleo, comprimento} = req.query;
+  const { material, nucleo, comprimento } = req.query;
   let resultado = varinhas;
 
   if (material) {
@@ -130,6 +143,34 @@ app.post('/bruxos', (req, res) => {
         message: "Novo bruxo adicionado a Hogwarts!",
         data: novoBruxo
     });
+});
+
+app.post('/varinhas', (req, res) => {
+  const {  material, nucleo, comprimento } = req.body;
+  
+  console.log('Dados recebidos:', req.body);
+  
+  if (!material || !nucleo) {
+      return res.status(400).json({
+          success: false,
+          message: "Nome, casa, ano e estar vivo são obrigatórios para um bruxo!"
+      });
+  }
+
+  const novaVarinha = {
+      id: varinhas.length + 1,
+      material: material,
+      nucleo: nucleo,
+      comprimento: parseInt(comprimento)
+  };
+
+  varinhas.push(novaVarinha);
+  
+  res.status(201).json({
+      success: true,
+      message: "Novo bruxo adicionado a Hogwarts!",
+      data: novaVarinha
+  });
 });
 
 app.listen(serverPort, () => {
